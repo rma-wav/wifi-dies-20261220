@@ -53,15 +53,31 @@ import { join } from "node:path";
 const LINE =
   "When Wi-Fi dies, I rename the cat Hotspot and follow her with my laptop, blaming her for the buffering.";
 
+// Output contract constants: the gate reads this exact filename, and the
+// entry must stay within the tightened length cap below (well under the
+// 240-character gate maximum) so the joke lands in one breath aloud.
+const OUTPUT_FILENAME = "entry.txt";
+const MAX_LINE_LENGTH = 110;
+
 function assertEntry(line: string): void {
-  if (line.length < 75 || line.length > 110) {
-    throw new Error(`entry must be 75-110 characters, got ${line.length}`);
+  // Length gate driven by MAX_LINE_LENGTH so the cap lives in one place:
+  // long enough to carry setup plus twist, short enough to repeat verbatim.
+  if (line.length < 75 || line.length > MAX_LINE_LENGTH) {
+    throw new Error(
+      `entry must be 75-${MAX_LINE_LENGTH} characters, got ${line.length}`,
+    );
   }
   if (line.trim() !== line || line.includes("\n") || line.includes("\r")) {
     throw new Error("entry must be one trimmed line");
   }
+  // Exactly one sentence: a single full stop, and it must be the final
+  // character, with no other sentence terminator anywhere before it.
   const terminators = line.match(/[.!?]/g) ?? [];
-  if (terminators.length !== 1 || !line.endsWith(".")) {
+  if (
+    terminators.length !== 1 ||
+    !line.endsWith(".") ||
+    /[.!?]/.test(line.slice(0, -1))
+  ) {
     throw new Error("entry must be exactly one sentence");
   }
   if (/https?:|www\.|@|\.(txt|ts|js|json|md)\b/i.test(line)) {
@@ -76,7 +92,7 @@ function main(): void {
   assertEntry(LINE);
   const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
   mkdirSync(outputDir, { recursive: true });
-  writeFileSync(join(outputDir, "entry.txt"), LINE + "\n", "utf8");
+  writeFileSync(join(outputDir, OUTPUT_FILENAME), LINE + "\n", "utf8");
 }
 
 main();
