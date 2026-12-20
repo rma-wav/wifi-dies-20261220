@@ -1,0 +1,1 @@
+{"engines":{"node":">=22"},"license":"MIT","main":"main.ts","name":"wifi-dies-20261220","private":true,"scripts":{"start":"node main.ts"},"type":"module","version":"1.0.0"}
